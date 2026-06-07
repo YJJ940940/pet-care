@@ -1,31 +1,53 @@
 # 暖爪宠物洗护单页网站
 
-这是一个纯静态 HTML 单页面网站，可直接部署到 GitHub Pages、Netlify、Vercel 或 Cloudflare Pages。
+这是一个宠物洗护预约单页，已经加入轻量 Node 后端，用来接收前端预约表单并保存数据。
 
 ## 文件
 
-- `index.html`：网站入口
+- `index.html`：网站前端页面
 - `assets/hero-pet-spa.png`：首页主视觉图片
+- `server.js`：Node 后端服务，提供静态页面和预约 API
+- `data/bookings.json`：预约数据保存位置，首次提交后自动生成
 
-## 本地预览
-
-直接双击 `index.html`，或在本目录运行：
+## 本地运行
 
 ```powershell
-python -m http.server 8000
+npm start
 ```
 
 然后访问：
 
 ```text
-http://127.0.0.1:8000
+http://127.0.0.1:3000
 ```
 
-## 部署建议
+## API
 
-最简单的公网部署方式：
+提交预约：
 
-1. 新建一个 GitHub 仓库，例如 `pet-care`
-2. 上传本目录所有文件
-3. 在仓库 `Settings > Pages` 中选择从 `main` 分支部署
-4. 等待生成 `https://你的用户名.github.io/pet-care/`
+```text
+POST /api/bookings
+```
+
+请求 JSON 示例：
+
+```json
+{
+  "petName": "布丁",
+  "petType": "小型犬",
+  "phone": "13800000000",
+  "date": "2026-06-08",
+  "service": "全护洗护套餐",
+  "notes": "怕吹风"
+}
+```
+
+查看已保存预约：
+
+```text
+GET /api/bookings
+```
+
+## 部署说明
+
+GitHub Pages 只能托管静态前端，不能运行这个 Node 后端。加入后端后，需要部署到可以运行 Node 的平台，例如 Render、Railway、Fly.io、Vercel Serverless 或自己的云服务器。

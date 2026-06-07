@@ -487,6 +487,22 @@
       resize: vertical;
     }
 
+    .form-status {
+      min-height: 24px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .form-status.success {
+      color: #2f7d6d;
+    }
+
+    .form-status.error {
+      color: #c44c3f;
+    }
+
     .full {
       grid-column: 1 / -1;
     }
@@ -766,14 +782,14 @@
               <div>电话咨询：400-888-2026</div>
             </div>
           </div>
-          <form>
+          <form id="booking-form">
             <label>
               宠物名字
-              <input type="text" name="pet-name" placeholder="例如：布丁">
+              <input type="text" name="petName" placeholder="例如：布丁" required>
             </label>
             <label>
               宠物类型
-              <select name="pet-type">
+              <select name="petType">
                 <option>小型犬</option>
                 <option>中大型犬</option>
                 <option>短毛猫</option>
@@ -782,11 +798,11 @@
             </label>
             <label>
               联系电话
-              <input type="tel" name="phone" placeholder="请输入手机号">
+              <input type="tel" name="phone" placeholder="请输入手机号" required>
             </label>
             <label>
               预约日期
-              <input type="date" name="date">
+              <input type="date" name="date" required>
             </label>
             <label class="full">
               选择服务
@@ -801,6 +817,7 @@
               宠物状态备注
               <textarea name="notes" placeholder="例如：怕吹风、毛结位置、皮肤敏感、第一次洗澡等"></textarea>
             </label>
+            <p class="form-status full" id="form-status" aria-live="polite"></p>
             <button class="btn full" type="submit">提交预约信息</button>
           </form>
         </div>
@@ -814,5 +831,48 @@
       <span>温和洗护，认真对待每一只宠物。</span>
     </div>
   </footer>
+
+  <script>
+    const bookingForm = document.querySelector("#booking-form");
+    const formStatus = document.querySelector("#form-status");
+
+    bookingForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const submitButton = bookingForm.querySelector("button[type='submit']");
+      const payload = Object.fromEntries(new FormData(bookingForm).entries());
+
+      formStatus.className = "form-status full";
+      formStatus.textContent = "正在提交预约信息...";
+      submitButton.disabled = true;
+      submitButton.textContent = "提交中...";
+
+      try {
+        const response = await fetch("/api/bookings", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "提交失败，请稍后再试。");
+        }
+
+        formStatus.className = "form-status full success";
+        formStatus.textContent = `预约已提交，编号：${result.booking.id}`;
+        bookingForm.reset();
+      } catch (error) {
+        formStatus.className = "form-status full error";
+        formStatus.textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "提交预约信息";
+      }
+    });
+  </script>
 </body>
 </html>

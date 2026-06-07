@@ -1,0 +1,16 @@
+{
+  "name": "pet-care",
+  "version": "1.0.0",
+  "description": "Pet grooming landing page with a lightweight booking API.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "pet-care",
+    "booking",
+    "static-site"
+  ],
+  "author": "",
+  "license": "MIT"
+}
